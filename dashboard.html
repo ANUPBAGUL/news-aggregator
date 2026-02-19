@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Aggregator Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        .status-dot.error {
+            background: #ef4444;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .card-subtext {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .articles-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .articles-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .article {
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .article:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .article-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .article-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge.positive {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge.negative {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+        
+        .badge.neutral {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .badge.high {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+        
+        .badge.medium {
+            background: #fcd34d;
+            color: #78350f;
+        }
+        
+        .badge.low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .source-card {
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 13px;
+        }
+        
+        .source-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .source-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #7f1d1d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 News Aggregator Dashboard</h1>
+            <div class="status">
+                <div class="status-item">
+                    <div class="status-dot" id="health-dot"></div>
+                    <span id="health-text">Checking...</span>
+                </div>
+                <button class="refresh-btn" onclick="refreshData()">Refresh</button>
+            </div>
+        </header>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>Total Articles</h2>
+                <div class="card-value" id="total-articles">-</div>
+                <div class="card-subtext">Last 24 hours</div>
+            </div>
+            <div class="card">
+                <h2>Active Sources</h2>
+                <div class="card-value" id="active-sources">-</div>
+                <div class="card-subtext">Collecting data</div>
+            </div>
+            <div class="card">
+                <h2>Trending Now</h2>
+                <div class="card-value" id="trending-count">-</div>
+                <div class="card-subtext">High impact articles</div>
+            </div>
+        </div>
+        
+        <div class="articles-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>Latest Articles</h2>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('trending')">Trending</button>
+                <button class="tab" onclick="switchTab('reliance')">RELIANCE</button>
+                <button class="tab" onclick="switchTab('tcs')">TCS</button>
+                <button class="tab" onclick="switchTab('infy')">INFY</button>
+                <button class="tab" onclick="switchTab('sources')">Sources</button>
+            </div>
+            
+            <div id="content">
+                <div class="loading">Loading data...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    document.getElementById('health-dot').className = 'status-dot';
+                    document.getElementById('health-text').textContent = 'Service Online';
+                } else {
+                    throw new Error('Service error');
+                }
+            } catch (error) {
+                document.getElementById('health-dot').className = 'status-dot error';
+                document.getElementById('health-text').textContent = 'Service Offline';
+            }
+        }
+        
+        async function loadTrendingNews() {
+            try {
+                const response = await fetch(`${API_URL}/news/trending?limit=10`);
+                const data = await response.json();
+                
+                document.getElementById('trending-count').textContent = data.count;
+                
+                let html = '';
+                if (data.articles && data.articles.length > 0) {
+                    data.articles.forEach(article => {
+                        html += `
+                            <div class="article">
+                                <div class="article-title">${article.title}</div>
+                                <div class="article-meta">
+                                    <span>${new Date(article.published_at).toLocaleDateString()}</span>
+                                    <span class="badge ${article.sentiment}">${article.sentiment}</span>
+                                    <span class="badge ${article.impact_level}">${article.impact_level}</span>
+                                    <span>Score: ${(article.relevance_score * 100).toFixed(0)}%</span>
+                                </div>
+                                <div style="font-size: 12px; color: #666;">${article.symbols.join(', ')}</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = '<div class="loading">No trending articles yet</div>';
+                }
+                
+                document.getElementById('content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="error-message">Error loading data: ${error.message}</div>`;
+            }
+        }
+        
+        async function loadNewsBySymbol(symbol) {
+            try {
+                const response = await fetch(`${API_URL}/news/${symbol}?limit=10`);
+                const data = await response.json();
+                
+                let html = '';
+                if (data.articles && data.articles.length > 0) {
+                    data.articles.forEach(article => {
+                        html += `
+                            <div class="article">
+                                <div class="article-title">${article.title}</div>
+                                <div class="article-meta">
+                                    <span>${new Date(article.published_at).toLocaleDateString()}</span>
+                                    <span class="badge ${article.sentiment}">${article.sentiment}</span>
+                                    <span class="badge ${article.impact_level}">${article.impact_level}</span>
+                                    <span>Score: ${(article.relevance_score * 100).toFixed(0)}%</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = `<div class="loading">No articles found for ${symbol}</div>`;
+                }
+                
+                document.getElementById('content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="error-message">Error loading data: ${error.message}</div>`;
+            }
+        }
+        
+        async function loadSources() {
+            try {
+                const response = await fetch(`${API_URL}/sources`);
+                const data = await response.json();
+                
+                document.getElementById('active-sources').textContent = data.count;
+                
+                let html = '<div class="sources-grid">';
+                data.sources.forEach(source => {
+                    const status = source.is_active ? '✓ Active' : '✗ Inactive';
+                    const statusColor = source.is_active ? '#10b981' : '#ef4444';
+                    html += `
+                        <div class="source-card">
+                            <div class="source-name">${source.name}</div>
+                            <div class="source-status" style="color: ${statusColor}">
+                                ${status}
+                            </div>
+                            <div style="font-size: 11px; color: #999; margin-top: 8px;">
+                                Errors: ${source.error_count}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                
+                document.getElementById('content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('content').innerHTML = `<div class="error-message">Error loading sources: ${error.message}</div>`;
+            }
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'trending') {
+                loadTrendingNews();
+            } else if (tab === 'sources') {
+                loadSources();
+            } else {
+                loadNewsBySymbol(tab.toUpperCase());
+            }
+        }
+        
+        async function refreshData() {
+            await checkHealth();
+            await loadTrendingNews();
+        }
+        
+        // Initial load
+        checkHealth();
+        loadTrendingNews();
+        
+        // Refresh every 30 seconds
+        setInterval(refreshData, 30000);
+    </script>
+</body>
+</html>
