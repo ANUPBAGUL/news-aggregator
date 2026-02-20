@@ -10,9 +10,50 @@ def generate_content_hash(content: str) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 def extract_symbols(text: str) -> List[str]:
-    """Fast symbol extraction using set lookup"""
-    words = text.upper().split()
-    return [w for w in words if w in settings.TRACKED_SYMBOLS]
+    """Extract symbols from text using multiple strategies"""
+    if not text:
+        return []
+    
+    symbols = set()
+    text_upper = text.upper()
+    
+    # Strategy 1: Direct word matching with punctuation stripping
+    words = text_upper.split()
+    for word in words:
+        clean_word = word.strip('.,;:!?()[]{}"\'-')
+        if clean_word in settings.TRACKED_SYMBOLS:
+            symbols.add(clean_word)
+    
+    # Strategy 2: Look for company names and map to symbols
+    company_keywords = {
+        'RELIANCE': ['RELIANCE', 'RIL'],
+        'TCS': ['TCS', 'TATA CONSULTANCY'],
+        'INFY': ['INFOSYS', 'INFY'],
+        'WIPRO': ['WIPRO'],
+        'HDFC': ['HDFC'],
+        'HDFCBANK': ['HDFC BANK'],
+        'ICICIBANK': ['ICICI', 'ICICI BANK'],
+        'AXISBANK': ['AXIS', 'AXIS BANK'],
+        'KOTAKBANK': ['KOTAK', 'KOTAK BANK'],
+        'BAJAJFINSV': ['BAJAJ', 'BAJAJFINSV'],
+        'MARUTI': ['MARUTI', 'MARUTISUZUKI'],
+        'SBIN': ['SBI', 'STATE BANK'],
+        'TATAMOTORS': ['TATA MOTORS', 'TATAMOTORS'],
+        'TATASTEEL': ['TATA STEEL', 'TATASTEEL'],
+        'SUNPHARMA': ['SUN PHARMA', 'SUNPHARMA'],
+        'DRREDDY': ['DR REDDY', 'DRREDDY'],
+        'CIPLA': ['CIPLA'],
+        'LUPIN': ['LUPIN'],
+    }
+    
+    for symbol, keywords in company_keywords.items():
+        if symbol in settings.TRACKED_SYMBOLS:
+            for keyword in keywords:
+                if keyword in text_upper:
+                    symbols.add(symbol)
+                    break
+    
+    return list(symbols)
 
 def calculate_similarity(text1: str, text2: str) -> float:
     """Calculate similarity between two texts using SequenceMatcher"""

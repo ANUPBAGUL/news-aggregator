@@ -1,0 +1,166 @@
+================================================================================
+START ALL SERVICES - BATCH FILE GUIDE
+================================================================================
+
+WHAT IT DOES:
+================================================================================
+
+The start_all_services.bat file starts all 4 services in separate terminals:
+
+1. Redis Server (port 6379)
+2. FastAPI Server (port 8000)
+3. Celery Worker
+4. Celery Beat Scheduler
+
+All services start automatically with one click!
+
+================================================================================
+HOW TO USE:
+================================================================================
+
+Option 1: Double-click the file
+  - Navigate to: d:\Projects\News agreegator
+  - Double-click: start_all_services.bat
+  - 4 new terminals will open automatically
+
+Option 2: Run from command line
+  cd d:\Projects\News agreegator
+  start_all_services.bat
+
+================================================================================
+WHAT HAPPENS:
+================================================================================
+
+Terminal 1 - Redis:
+  E:\Redis-x64-3.0.504\redis-server.exe --port 6379
+  Status: Running on port 6379
+
+Terminal 2 - API Server:
+  python main.py
+  Status: Running on http://localhost:8000
+
+Terminal 3 - Celery Worker:
+  python -m celery -A tasks worker --loglevel=info
+  Status: Connected to Redis broker
+
+Terminal 4 - Celery Beat:
+  python -m celery -A tasks beat --loglevel=info
+  Status: Scheduling tasks
+
+================================================================================
+VERIFY SYSTEM IS WORKING:
+================================================================================
+
+After all terminals open, test the system:
+
+1. Check API health:
+   curl http://localhost:8000/health
+
+2. View API documentation:
+   http://localhost:8000/docs
+
+3. Get tracked stocks:
+   curl http://localhost:8000/stocks/tracked
+
+4. Get news for a stock:
+   curl http://localhost:8000/news/RELIANCE?limit=5
+
+5. Check Celery logs:
+   Look for "celery@<hostname> ready." in Celery Worker terminal
+
+================================================================================
+EXPECTED LOGS:
+================================================================================
+
+Redis Terminal:
+  Ready to accept connections
+
+API Terminal:
+  INFO:     Uvicorn running on http://0.0.0.0:8000
+  INFO:     Application startup complete
+
+Celery Worker Terminal:
+  [INFO/MainProcess] Connected to redis://127.0.0.1:6379/1
+  [INFO/MainProcess] celery@<hostname> ready.
+
+Celery Beat Terminal:
+  [INFO/MainProcess] beat: Starting...
+  [INFO/MainProcess] Scheduler: Sending due task collect-rss-feeds
+
+================================================================================
+TROUBLESHOOTING:
+================================================================================
+
+If Redis terminal closes immediately:
+  - Check if Redis is already running
+  - Check if port 6379 is in use
+  - Run: netstat -an | findstr 6379
+
+If API terminal shows error:
+  - Check database is running on port 5433
+  - Check .env configuration
+  - Run: python check_config.py
+
+If Celery Worker shows error:
+  - Check Redis is running
+  - Check database connection
+  - Run: python test_system.py
+
+If Celery Beat doesn't schedule tasks:
+  - Check Celery Worker is running
+  - Check Redis connection
+  - Check logs in Celery Worker terminal
+
+================================================================================
+STOPPING SERVICES:
+================================================================================
+
+To stop all services:
+  1. Close each terminal window (Ctrl+C or close button)
+  2. Or run: stop_all_services.bat (if available)
+
+To stop individual services:
+  - Redis: Close the Redis terminal
+  - API: Press Ctrl+C in API terminal
+  - Celery Worker: Press Ctrl+C in Celery Worker terminal
+  - Celery Beat: Press Ctrl+C in Celery Beat terminal
+
+================================================================================
+QUICK REFERENCE:
+================================================================================
+
+Start all services:
+  start_all_services.bat
+
+Test API:
+  curl http://localhost:8000/health
+  curl http://localhost:8000/news/RELIANCE?limit=5
+
+View API docs:
+  http://localhost:8000/docs
+
+Check configuration:
+  python check_config.py
+
+Run tests:
+  python test_system.py
+
+View logs:
+  - Each terminal shows real-time logs
+  - Check for errors or warnings
+
+================================================================================
+SYSTEM READY!
+================================================================================
+
+Simply double-click start_all_services.bat to start everything!
+
+All 4 services will start in separate terminals:
+  1. Redis
+  2. API Server
+  3. Celery Worker
+  4. Celery Beat
+
+Then test with: curl http://localhost:8000/health
+
+Happy news aggregating! 📰

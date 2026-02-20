@@ -2,11 +2,25 @@ from database import engine, get_session
 from models import Base, NewsSource
 from config import settings
 from logger import logger
+import psycopg2
 
 def init_database():
     """Initialize database schema"""
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database schema created")
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database schema created")
+    except Exception as e:
+        if "password authentication failed" in str(e):
+            print("Attempting to create schema with postgres user...")
+            conn = psycopg2.connect(host='localhost', port=5432, user='postgres', password='admin')
+            conn.autocommit = True
+            cur = conn.cursor()
+            cur.execute("CREATE SCHEMA IF NOT EXISTS public")
+            conn.close()
+            Base.metadata.create_all(bind=engine)
+            logger.info("Database schema created")
+        else:
+            raise
 
 def seed_sources():
     """Seed initial news sources"""

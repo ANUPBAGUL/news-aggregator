@@ -1,4 +1,4 @@
-import aiohttp
+import requests
 from bs4 import BeautifulSoup
 from datetime import datetime
 from typing import List, Dict, Any
@@ -8,22 +8,21 @@ from content_processor import generate_content_hash, extract_symbols, sanitize_c
 
 class WebScraper:
     def __init__(self):
-        self.timeout = aiohttp.ClientTimeout(total=30)
+        self.timeout = 30
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
     
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
-    async def fetch_page(self, url: str) -> str:
+    def fetch_page(self, url: str) -> str:
         """Fetch webpage content"""
         try:
-            async with aiohttp.ClientSession(timeout=self.timeout, headers=self.headers) as session:
-                async with session.get(url) as response:
-                    if response.status == 200:
-                        return await response.text()
-                    else:
-                        logger.warning(f"Scrape failed", url=url, status=response.status)
-                        return None
+            response = requests.get(url, timeout=self.timeout, headers=self.headers)
+            if response.status_code == 200:
+                return response.text
+            else:
+                logger.warning(f"Scrape failed", url=url, status=response.status_code)
+                return None
         except Exception as e:
             logger.error(f"Scrape error", url=url, error=str(e))
             raise
@@ -34,7 +33,6 @@ class WebScraper:
         try:
             soup = BeautifulSoup(html, 'html.parser')
             
-            # Find article containers
             article_elements = soup.find_all('div', class_='article')
             
             for elem in article_elements:

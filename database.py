@@ -7,8 +7,8 @@ from models import Base
 engine = create_engine(
     settings.DATABASE_URL,
     poolclass=QueuePool,
-    pool_size=20,
-    max_overflow=40,
+    pool_size=50,
+    max_overflow=100,
     pool_pre_ping=True,
     echo=False
 )

@@ -12,7 +12,7 @@ class SentimentAnalyzer:
             )
         except Exception as e:
             logger.error(f"Failed to load sentiment model", error=str(e))
-            self.classifier = None
+            raise
     
     def analyze(self, text: str) -> Dict[str, Any]:
         """Analyze sentiment of text"""

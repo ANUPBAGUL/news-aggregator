@@ -38,6 +38,12 @@ class NewsArticle(Base):
     sentiment = Column(String(10))  # 'positive', 'negative', 'neutral'
     processed = Column(Boolean, default=False)
     archived = Column(Boolean, default=False)
+    category = Column(String(50), default='stock')  # 'stock', 'market', 'sector'
+    market_impact = Column(String(20))  # 'bullish', 'bearish', 'neutral'
+    event_type = Column(String(50))  # 'EARNINGS', 'REGULATORY', etc.
+    sector = Column(String(50))  # 'BANKING', 'IT', 'AUTO', 'PHARMA', etc.
+    is_critical = Column(Boolean, default=False)  # Critical alert flag
+    impact_score = Column(Float, default=0.0)  # 0-1 impact score
     created_at = Column(DateTime, default=datetime.utcnow)
     
     source = relationship("NewsSource", back_populates="articles")

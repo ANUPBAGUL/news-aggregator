@@ -1,175 +1,288 @@
-# Quick Start Guide
+# News Aggregator System - Quick Start Guide
 
-## 1. One-Command Setup (Docker)
+## Prerequisites
 
+- Python 3.11+
+- PostgreSQL 15+
+- Redis 7+
+- Windows/Linux/macOS
+
+## Step 1: Environment Setup
+
+### 1.1 Create Virtual Environment
 ```bash
-docker-compose up -d
+cd "d:\Projects\News agreegator"
+python -m venv venv
+venv\Scripts\activate  # On Windows
+# source venv/bin/activate  # On Linux/macOS
 ```
 
-Wait 30 seconds for services to initialize, then:
-
+### 1.2 Install Dependencies
 ```bash
-# Initialize database
-docker-compose exec api python migrate.py
-
-# Check health
-curl http://localhost:8000/health
-```
-
-## 2. Manual Setup (Local)
-
-```bash
-# Activate virtual environment
-venv\Scripts\activate
-
-# Install dependencies
 pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
 
-# Setup environment
+### 1.3 Configure Environment
+```bash
 cp .env.example .env
+# Edit .env with your database and Redis credentials
+```
 
-# Initialize database
-python migrate.py
+**Required .env variables:**
+```
+DATABASE_URL=postgresql://postgres:admin@127.0.0.1:5432/news_aggregator
+REDIS_URL=redis://localhost:6379/0
+CELERY_BROKER_URL=redis://localhost:6379/1
+CELERY_RESULT_BACKEND=redis://localhost:6379/2
+```
 
-# Start API (Terminal 1)
+## Step 2: Initialize System
+
+Run the initialization script to set up database and sources:
+
+```bash
+python init_system.py
+```
+
+This will:
+- ✓ Verify environment configuration
+- ✓ Check all dependencies
+- ✓ Initialize database schema
+- ✓ Create default news sources
+- ✓ Verify Redis connectivity
+
+## Step 3: Start Services
+
+### Option A: Automated (Recommended)
+```bash
+python start_system.py
+```
+
+This starts all three services in one command:
+- FastAPI server (port 8000)
+- Celery worker
+- Celery Beat scheduler
+
+### Option B: Manual (3 Terminals)
+
+**Terminal 1 - API Server:**
+```bash
 python main.py
+```
 
-# Start Celery Worker (Terminal 2)
+**Terminal 2 - Celery Worker:**
+```bash
 celery -A tasks worker --loglevel=info
+```
 
-# Start Celery Beat (Terminal 3)
+**Terminal 3 - Celery Beat Scheduler:**
+```bash
 celery -A tasks beat --loglevel=info
 ```
 
-## 3. Verify Installation
+## Step 4: Verify System
 
+### Check System Health
 ```bash
-# Health check
+python diagnose.py
+```
+
+### Test API
+```bash
+# Get health status
 curl http://localhost:8000/health
 
-# Get sources
-curl http://localhost:8000/sources
+# Get tracked stocks
+curl http://localhost:8000/stocks/tracked
+
+# Get news for a stock
+curl http://localhost:8000/news/RELIANCE?limit=10
 
 # Get trending news
-curl http://localhost:8000/news/trending
+curl http://localhost:8000/news/trending?limit=10
 
-# Get news for specific stock
-curl http://localhost:8000/news/RELIANCE?limit=5
+# View API documentation
+# Open browser: http://localhost:8000/docs
 ```
 
-## 4. Integration Example
+## Common Issues & Solutions
+
+### Issue: "Database connection failed"
+**Solution:**
+1. Verify PostgreSQL is running
+2. Check DATABASE_URL in .env
+3. Ensure database exists: `createdb news_aggregator`
+
+### Issue: "Redis connection failed"
+**Solution:**
+1. Verify Redis is running: `redis-cli ping`
+2. Check REDIS_URL in .env
+3. Default: `redis://localhost:6379/0`
+
+### Issue: "No articles being collected"
+**Solution:**
+1. Check Celery worker is running
+2. Check Celery Beat is running
+3. Verify RSS feeds are accessible
+4. Run: `python diagnose.py`
+
+### Issue: "Celery tasks not running"
+**Solution:**
+1. Restart Celery worker: `celery -A tasks worker --loglevel=info`
+2. Restart Celery Beat: `celery -A tasks beat --loglevel=info`
+3. Check Redis connection
+
+### Issue: "API won't start"
+**Solution:**
+1. Check port 8000 is not in use
+2. Verify database is initialized
+3. Check .env configuration
+4. Run: `python init_system.py`
+
+## System Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    FastAPI Gateway (8000)                   │
+│  GET /news/{symbol} | GET /trending | WebSocket /ws        │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+        ┌──────────────┼──────────────┐
+        │              │              │
+   ┌────▼────┐  ┌─────▼─────┐  ┌────▼────┐
+   │   RSS    │  │  Scraper  │  │   API   │
+   │Collector │  │           │  │         │
+   └────┬────┘  └─────┬─────┘  └────┬────┘
+        │              │              │
+        └──────────────┼──────────────┘
+                       │
+        ┌──────────────▼──────────────┐
+        │  Content Processing Pipeline │
+        │ - Deduplication             │
+        │ - Symbol Extraction         │
+        │ - Sentiment Analysis        │
+        │ - Relevance Scoring         │
+        └──────────────┬──────────────┘
+                       │
+        ┌──────────────▼──────────────┐
+        │      PostgreSQL Database     │
+        │  - Articles                 │
+        │  - Sources                  │
+        │  - Duplicates               │
+        └─────────────────────────────┘
+```
+
+## API Endpoints
+
+### News Retrieval
+- `GET /news/{symbol}` - Get news for a stock
+- `GET /news/trending` - Get trending news
+- `GET /news/alerts` - Get high-impact alerts
+- `GET /news/alerts/critical` - Get critical alerts
+- `GET /news/market` - Get market news
+- `GET /news/sector/{sector}` - Get sector news
+
+### System Information
+- `GET /health` - Health check
+- `GET /status` - System status with dependencies
+- `GET /sources` - List all news sources
+- `GET /stocks/tracked` - List tracked stocks
+- `GET /sectors` - List sectors
+- `GET /sectors/news` - Get news by sector
+- `GET /articles/count` - Article statistics
+
+### Real-Time
+- `WebSocket /ws/news/{symbol}` - Real-time updates for a stock
+
+### Monitoring
+- `GET /metrics` - Prometheus metrics
+
+## Configuration
+
+Edit `config.py` to customize:
 
 ```python
-import requests
-import json
+# Market hours (IST)
+MARKET_OPEN = "09:15"
+MARKET_CLOSE = "15:30"
 
-BASE_URL = "http://localhost:8000"
+# Collection intervals (seconds)
+RSS_INTERVAL = 300          # 5 minutes
+SCRAPER_INTERVAL = 600      # 10 minutes
+API_INTERVAL = 900          # 15 minutes
 
-# Get latest news for RELIANCE
-response = requests.get(f"{BASE_URL}/news/RELIANCE?limit=10")
-articles = response.json()
+# Deduplication
+DEDUP_SIMILARITY_THRESHOLD = 0.85
+DEDUP_TIME_WINDOW_HOURS = 48
 
-print(f"Found {articles['count']} articles for {articles['symbol']}")
+# Article retention
+ARTICLE_RETENTION_HOURS = 48
 
-for article in articles['articles']:
-    print(f"\n{article['title']}")
-    print(f"Sentiment: {article['sentiment']}")
-    print(f"Impact: {article['impact_level']}")
-    print(f"Relevance: {article['relevance_score']:.2f}")
-    print(f"URL: {article['url']}")
-
-# Get high-impact alerts
-alerts = requests.get(f"{BASE_URL}/news/alerts?impact_level=high").json()
-print(f"\n\nHigh-impact alerts: {alerts['count']}")
-
-# Get trending news
-trending = requests.get(f"{BASE_URL}/news/trending?limit=5").json()
-print(f"\n\nTrending articles: {trending['count']}")
+# Tracked symbols
+TRACKED_SYMBOLS = TOP_500_STOCKS  # From stocks_500.py
 ```
 
-## 5. WebSocket Real-Time Updates
+## Monitoring
 
-```python
-import asyncio
-import websockets
-import json
-
-async def listen_to_news(symbol):
-    uri = f"ws://localhost:8000/ws/news/{symbol}"
-    async with websockets.connect(uri) as websocket:
-        while True:
-            data = await websocket.recv()
-            articles = json.loads(data)
-            print(f"New articles for {articles['symbol']}: {len(articles['articles'])}")
-            for article in articles['articles']:
-                print(f"  - {article['title']}")
-
-# Listen to RELIANCE news
-asyncio.run(listen_to_news("RELIANCE"))
+### View Logs
+```bash
+# API logs (Terminal 1)
+# Celery worker logs (Terminal 2)
+# Celery Beat logs (Terminal 3)
 ```
 
-## 6. Monitor Metrics
+### Check Metrics
+```bash
+curl http://localhost:8000/metrics
+```
 
-Open browser: http://localhost:9090
-
-Query examples:
-- `articles_collected_total` - Total articles collected
-- `articles_processed_total` - Total articles processed
-- `collection_errors_total` - Collection errors
-- `collection_duration_seconds` - Collection latency
-
-## 7. Database Access
-
+### Database Queries
 ```bash
 # Connect to PostgreSQL
-psql -U news_user -d news_aggregator -h localhost
+psql -U postgres -d news_aggregator
 
-# Useful queries
+# Check articles
 SELECT COUNT(*) FROM news_articles;
+
+# Check sources
 SELECT * FROM news_sources;
-SELECT * FROM news_articles WHERE symbols @> ARRAY['RELIANCE'] LIMIT 5;
+
+# Check duplicates
+SELECT COUNT(*) FROM duplicate_records;
 ```
 
-## 8. Troubleshooting
+## Production Deployment
 
-### No articles appearing?
-```bash
-# Check Celery worker is running
-celery -A tasks inspect active
+1. Use environment variables for all secrets
+2. Enable SSL/TLS for API endpoints
+3. Configure rate limiting
+4. Set up log aggregation (ELK, Datadog)
+5. Monitor with Prometheus + Grafana
+6. Use managed PostgreSQL and Redis
+7. Deploy with Kubernetes for HA
+8. Set up automated backups
 
-# Check database has sources
-curl http://localhost:8000/sources
+## Support
 
-# Check logs
-docker-compose logs celery_worker
-```
+For issues:
+1. Run `python diagnose.py` to identify problems
+2. Check logs in each terminal
+3. Review error messages carefully
+4. Verify all services are running
+5. Check database and Redis connectivity
 
-### High memory usage?
-- Reduce `ARTICLE_RETENTION_HOURS` in config.py
-- Increase `CLEANUP_INTERVAL`
-- Reduce number of Celery workers
+## Next Steps
 
-### Slow queries?
-- Check database indexes: `\d+ news_articles` in psql
-- Monitor with: `SELECT * FROM pg_stat_statements;`
+1. ✓ Run `python init_system.py`
+2. ✓ Run `python start_system.py`
+3. ✓ Open http://localhost:8000/docs
+4. ✓ Test API endpoints
+5. ✓ Monitor article collection
+6. ✓ Configure for production
 
-## 9. Production Checklist
+---
 
-- [ ] Set strong database password in .env
-- [ ] Enable SSL/TLS for API
-- [ ] Configure rate limiting
-- [ ] Set up log aggregation
-- [ ] Monitor with Prometheus/Grafana
-- [ ] Enable database backups
-- [ ] Use managed PostgreSQL/Redis
-- [ ] Deploy with Kubernetes
-- [ ] Set up alerting for errors
-- [ ] Document API for team
+**System Ready!** 🚀
 
-## 10. Next Steps
-
-1. Customize `TRACKED_SYMBOLS` in config.py for your stocks
-2. Add more RSS feeds to `RSS_FEEDS`
-3. Implement web scraping for additional sources
-4. Integrate with your trading algorithm
-5. Set up Grafana dashboards for monitoring
+Your News Aggregator is now running and collecting market news.

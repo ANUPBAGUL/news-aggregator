@@ -1,54 +1,53 @@
 import os
 from pydantic_settings import BaseSettings
+from pydantic import field_validator
 from typing import List, Dict, Any
 
 class Settings(BaseSettings):
-    # Database
-    DATABASE_URL: str = "postgresql://user:password@localhost:5432/news_aggregator"
+    DATABASE_URL: str
+    REDIS_URL: str
+    CELERY_BROKER_URL: str
+    CELERY_RESULT_BACKEND: str
     
-    # Redis
-    REDIS_URL: str = "redis://localhost:6379/0"
-    
-    # API
     API_HOST: str = "0.0.0.0"
     API_PORT: int = 8000
     API_WORKERS: int = 4
     
-    # Celery
-    CELERY_BROKER_URL: str = "redis://localhost:6379/1"
-    CELERY_RESULT_BACKEND: str = "redis://localhost:6379/2"
-    
-    # Market hours (IST)
     MARKET_OPEN: str = "09:15"
     MARKET_CLOSE: str = "15:30"
     MARKET_TIMEZONE: str = "Asia/Kolkata"
     
-    # Collection intervals (seconds)
-    RSS_INTERVAL: int = 300  # 5 minutes
-    SCRAPER_INTERVAL: int = 600  # 10 minutes
-    API_INTERVAL: int = 900  # 15 minutes
+    RSS_INTERVAL: int = 300
+    SCRAPER_INTERVAL: int = 600
+    API_INTERVAL: int = 900
     
-    # Processing
     DEDUP_SIMILARITY_THRESHOLD: float = 0.85
-    DEDUP_TIME_WINDOW_HOURS: int = 24
+    DEDUP_TIME_WINDOW_HOURS: int = 48
     MIN_RELEVANCE_SCORE: float = 0.3
     ARTICLE_RETENTION_HOURS: int = 48
-    CLEANUP_INTERVAL: int = 3600  # 1 hour
+    CLEANUP_INTERVAL: int = 43200
     
-    # Monitoring
     METRICS_PORT: int = 9090
     HEALTH_CHECK_INTERVAL: int = 60
     ERROR_RATE_THRESHOLD: float = 0.05
-    COLLECTION_DELAY_THRESHOLD: int = 900  # 15 minutes
+    COLLECTION_DELAY_THRESHOLD: int = 900
     
-    # Stock symbols to track (500 stocks)
-    TRACKED_SYMBOLS: set = None  # Loaded from stocks_500.py
+    LOG_LEVEL: str = "INFO"
+    LOG_FORMAT: str = "json"
     
-    def __init__(self):
+    TRACKED_SYMBOLS: set = set()
+    
+    @field_validator('DATABASE_URL', 'REDIS_URL', 'CELERY_BROKER_URL', 'CELERY_RESULT_BACKEND')
+    @classmethod
+    def validate_urls(cls, v):
+        if not v:
+            raise ValueError("Required environment variable not set")
+        return v
+    
+    def model_post_init(self, __context):
         from stocks_500 import TOP_500_STOCKS
         self.TRACKED_SYMBOLS = TOP_500_STOCKS
     
-    # RSS Feeds
     RSS_FEEDS: List[Dict[str, Any]] = [
         {
             "name": "Economic Times",
@@ -72,7 +71,6 @@ class Settings(BaseSettings):
         }
     ]
     
-    # Scraper configs
     SCRAPER_CONFIGS: Dict[str, Any] = {
         "moneycontrol": {
             "base_url": "https://www.moneycontrol.com",
@@ -84,13 +82,30 @@ class Settings(BaseSettings):
         }
     }
     
-    # Database tuning for 500 stocks
-    SQLALCHEMY_POOL_SIZE = 50
-    SQLALCHEMY_MAX_OVERFLOW = 100
-    SQLALCHEMY_POOL_RECYCLE = 3600
+    SQLALCHEMY_POOL_SIZE: int = 50
+    SQLALCHEMY_MAX_OVERFLOW: int = 100
+    SQLALCHEMY_POOL_RECYCLE: int = 3600
+    
+    SECTORS: Dict[str, List[str]] = {
+        'BANKING': ['SBIN', 'HDFC', 'ICICIBANK', 'AXISBANK', 'KOTAKBANK', 'INDUSIND', 'FEDERALBNK', 'IDFCBANK', 'AUBANK', 'BANDHANBNK'],
+        'IT': ['TCS', 'INFY', 'WIPRO', 'HCL', 'TECH', 'LTTS', 'MPHASIS', 'MINDTREE', 'COFORGE', 'PERSISTENT'],
+        'AUTO': ['MARUTI', 'BAJAJFINSV', 'TATAMOTORS', 'HEROMOTOCO', 'EICHERMOT', 'ASHOKLEY', 'BOSCHLTD', 'BHEL', 'SWARAJENG', 'FORCEMOTORS'],
+        'PHARMA': ['SUNPHARMA', 'CIPLA', 'LUPIN', 'DRREDDY', 'BIOCON', 'DIVISLAB', 'GLENMARK', 'ALKEM', 'CADILAHC', 'JYOTHYLAB'],
+        'FMCG': ['NESTLEIND', 'BRITANNIA', 'MARICO', 'GODREJCP', 'DABUR', 'COLPAL', 'EMAMILTD', 'JYOTHYLAB', 'PIDILITIND', 'HINDUNILVR'],
+        'ENERGY': ['RELIANCE', 'NTPC', 'POWERGRID', 'COALINDIA', 'ONGC', 'ADANIPOWER', 'ADANIGREEN', 'ADANIPORTS', 'ADANITRANS', 'ADANIENSOL'],
+        'FINANCE': ['BAJAJFINSV', 'BAJAJFINSERV', 'HDFCBANK', 'ICICIBANK', 'SBIN', 'HDFC', 'LT', 'ASIANPAINT', 'MARUTI', 'TATASTEEL'],
+        'REALTY': ['DLF', 'OBEROI', 'LODHA', 'PRESTIGE', 'GODREJ', 'BRIGADE', 'INDIABULLS', 'SUNTECK', 'MAHINDRA', 'UNITECH'],
+        'METAL': ['TATASTEEL', 'HINDALCO', 'JSWSTEEL', 'NMDC', 'VEDL', 'JINDALSTEL', 'NATIONALAL', 'MOIL', 'SAIL', 'RATNAMANI'],
+        'CEMENT': ['ULTRACEMCO', 'SHREECEM', 'AMBUJACEMENT', 'DALMIACEM', 'HEIDELBERG', 'RAMCOCEM', 'JKCEMENT', 'BIRLACEM', 'CEMENTCO', 'GRASIM'],
+    }
     
     class Config:
         env_file = ".env"
         case_sensitive = True
 
-settings = Settings()
+try:
+    settings = Settings()
+except Exception as e:
+    print(f"Configuration error: {e}")
+    print("Please ensure .env file is properly configured with all required variables")
+    exit(1)

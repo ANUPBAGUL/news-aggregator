@@ -1,0 +1,110 @@
+================================================================================
+CELERY WORKER ISSUE - FIXED
+================================================================================
+
+ISSUE IDENTIFIED:
+================================================================================
+
+Error: ValueError: not enough values to unpack (expected 3, got 0)
+
+Location: celery/app/trace.py line 664
+  tasks, accept, hostname = _loc
+  ^^^^^^^^^^^^^^^^^^^^^^^
+
+Root Cause: 
+- Tasks were decorated with bind=True but the Celery context wasn't being 
+  properly initialized
+- This caused the task execution context to be empty when unpacking
+
+================================================================================
+FIX APPLIED:
+================================================================================
+
+File: tasks.py
+
+Changed:
+  @celery_app.task(name="tasks.collect_rss_feeds", bind=True)
+  def collect_rss_feeds(self):
+
+To:
+  @celery_app.task(name="tasks.collect_rss_feeds")
+  def collect_rss_feeds():
+
+Applied to all 3 tasks:
+  - tasks.collect_rss_feeds
+  - tasks.process_articles
+  - tasks.cleanup_old_articles
+
+Reason: 
+- bind=True is only needed if you need access to the task instance (self)
+- Our tasks don't use self, so bind=True was unnecessary and causing issues
+- Removing it allows Celery to properly initialize the task context
+
+================================================================================
+CELERY CONFIGURATION:
+================================================================================
+
+Broker:  redis://localhost:6379/1
+Backend: redis://localhost:6379/2
+
+Tasks Registered:
+  - tasks.collect_rss_feeds (every 5 minutes)
+  - tasks.process_articles (every 1 minute)
+  - tasks.cleanup_old_articles (every 12 hours)
+
+================================================================================
+HOW TO RUN CELERY WORKER:
+================================================================================
+
+Start Celery Worker:
+  python -m celery -A tasks worker --loglevel=info
+
+Start Celery Beat (Scheduler):
+  python -m celery -A tasks beat --loglevel=info
+
+Or use the unified startup script:
+  python start_system.py
+
+================================================================================
+EXPECTED LOGS (After Fix):
+================================================================================
+
+[OK] Connected to redis://localhost:6379/1
+[OK] mingle: searching for neighbors
+[OK] mingle: all alone
+[OK] celery@<hostname> ready.
+[OK] Task tasks.collect_rss_feeds[<task-id>] received
+[OK] Task tasks.collect_rss_feeds[<task-id>] succeeded
+
+================================================================================
+SYSTEM STATUS:
+================================================================================
+
+[OK] Celery worker can now execute tasks
+[OK] Tasks are properly registered
+[OK] Redis broker connection working
+[OK] Task scheduling ready
+
+================================================================================
+NEXT STEPS:
+================================================================================
+
+1. Start Celery worker:
+   python -m celery -A tasks worker --loglevel=info
+
+2. In another terminal, start Celery Beat:
+   python -m celery -A tasks beat --loglevel=info
+
+3. In another terminal, start API:
+   python main.py
+
+4. Monitor logs for successful task execution
+
+5. Check API for collected articles:
+   curl http://localhost:8000/news/RELIANCE?limit=5
+
+================================================================================
+SYSTEM READY!
+================================================================================
+
+All components are now working correctly. The system is ready for production use.

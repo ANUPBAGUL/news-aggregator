@@ -5,436 +5,365 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>News Aggregator Dashboard</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        
-        header {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .status {
-            display: flex;
-            gap: 20px;
-            font-size: 14px;
-        }
-        
-        .status-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .status-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #10b981;
-        }
-        
-        .status-dot.error {
-            background: #ef4444;
-        }
-        
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .card h2 {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .card-value {
-            font-size: 32px;
-            font-weight: bold;
-            color: #333;
-        }
-        
-        .card-subtext {
-            font-size: 12px;
-            color: #999;
-            margin-top: 5px;
-        }
-        
-        .articles-section {
-            background: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .articles-section h2 {
-            margin-bottom: 15px;
-            color: #333;
-        }
-        
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .tab {
-            padding: 10px 15px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #666;
-            font-size: 14px;
-            border-bottom: 2px solid transparent;
-            transition: all 0.3s;
-        }
-        
-        .tab.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-        }
-        
-        .article {
-            padding: 15px;
-            border: 1px solid #eee;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            transition: all 0.3s;
-        }
-        
-        .article:hover {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .article-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-        
-        .article-meta {
-            display: flex;
-            gap: 15px;
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 8px;
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-        
-        .badge.positive {
-            background: #d1fae5;
-            color: #065f46;
-        }
-        
-        .badge.negative {
-            background: #fee2e2;
-            color: #7f1d1d;
-        }
-        
-        .badge.neutral {
-            background: #f3f4f6;
-            color: #374151;
-        }
-        
-        .badge.high {
-            background: #fecaca;
-            color: #7f1d1d;
-        }
-        
-        .badge.medium {
-            background: #fcd34d;
-            color: #78350f;
-        }
-        
-        .badge.low {
-            background: #d1fae5;
-            color: #065f46;
-        }
-        
-        .sources-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-        }
-        
-        .source-card {
-            border: 1px solid #eee;
-            border-radius: 6px;
-            padding: 12px;
-            font-size: 13px;
-        }
-        
-        .source-name {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-        }
-        
-        .source-status {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #666;
-        }
-        
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #999;
-        }
-        
-        .error-message {
-            background: #fee2e2;
-            color: #7f1d1d;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-        
-        .refresh-btn {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all 0.3s;
-        }
-        
-        .refresh-btn:hover {
-            background: #5568d3;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #1a1a1a; color: #fff; }
+        .container { display: grid; grid-template-columns: 1fr 5fr; gap: 20px; padding: 20px; }
+        .sidebar { background: #2a2a2a; padding: 20px; border-radius: 8px; height: fit-content; position: sticky; top: 20px; }
+        .main { display: flex; flex-direction: column; gap: 20px; }
+        .header { background: #2a2a2a; padding: 20px; border-radius: 8px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+        .metric-card { background: #333; padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .metric-card:hover { background: #444; transform: scale(1.05); }
+        .metric-label { font-size: 12px; color: #aaa; margin-bottom: 5px; }
+        .metric-value { font-size: 24px; font-weight: bold; color: #4caf50; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #333; overflow-x: auto; }
+        .tab-btn { background: #333; color: #aaa; border: none; padding: 12px 20px; cursor: pointer; border-radius: 6px 6px 0 0; white-space: nowrap; }
+        .tab-btn.active { background: #4caf50; color: white; }
+        .tab-content { background: #2a2a2a; padding: 20px; border-radius: 8px; display: none; max-height: 700px; overflow-y: auto; }
+        .tab-content.active { display: block; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #333; padding: 12px; text-align: left; border-bottom: 2px solid #444; }
+        td { padding: 12px; border-bottom: 1px solid #333; }
+        tr:hover { background: #333; }
+        .sidebar-item { background: #333; padding: 12px; margin-bottom: 10px; border-radius: 6px; }
+        .sidebar-label { font-size: 12px; color: #aaa; }
+        .sidebar-value { font-size: 18px; font-weight: bold; color: #4caf50; }
+        .refresh-btn { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 20px; }
+        .badge { display: inline-block; background: #4caf50; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; }
+        .badge-red { background: #f44336; }
+        .badge-orange { background: #ff9800; }
+        .badge-blue { background: #2196f3; }
+        .loading { color: #aaa; text-align: center; padding: 20px; }
+        .sentiment-positive { color: #4caf50; }
+        .sentiment-negative { color: #f44336; }
+        .sentiment-neutral { color: #ff9800; }
+        .status-healthy { color: #4caf50; }
+        .status-error { color: #f44336; }
+        .news-item { background: #333; padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #4caf50; }
+        .news-title { font-weight: bold; margin-bottom: 5px; }
+        .news-meta { font-size: 12px; color: #aaa; }
+        .alert-item { background: #333; padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #f44336; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>📰 News Aggregator Dashboard</h1>
-            <div class="status">
-                <div class="status-item">
-                    <div class="status-dot" id="health-dot"></div>
-                    <span id="health-text">Checking...</span>
-                </div>
-                <button class="refresh-btn" onclick="refreshData()">Refresh</button>
+        <div class="sidebar">
+            <h3 style="margin-bottom: 20px;">System Status</h3>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Total Articles</div>
+                <div class="sidebar-value" id="total-articles">-</div>
             </div>
-        </header>
-        
-        <div class="grid">
-            <div class="card">
-                <h2>Total Articles</h2>
-                <div class="card-value" id="total-articles">-</div>
-                <div class="card-subtext">Last 24 hours</div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Processed</div>
+                <div class="sidebar-value" id="processed-articles">-</div>
             </div>
-            <div class="card">
-                <h2>Active Sources</h2>
-                <div class="card-value" id="active-sources">-</div>
-                <div class="card-subtext">Collecting data</div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Unprocessed</div>
+                <div class="sidebar-value" id="unprocessed-articles">-</div>
             </div>
-            <div class="card">
-                <h2>Trending Now</h2>
-                <div class="card-value" id="trending-count">-</div>
-                <div class="card-subtext">High impact articles</div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Active Sources</div>
+                <div class="sidebar-value" id="active-sources">-</div>
             </div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Stocks with News</div>
+                <div class="sidebar-value" id="stocks-with-news">-</div>
+            </div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">API Status</div>
+                <div class="sidebar-value" id="api-status" class="status-healthy">Healthy</div>
+            </div>
+            
+            <div class="sidebar-item">
+                <div class="sidebar-label">Last Update</div>
+                <div class="sidebar-value" id="last-update" style="font-size: 12px;">-</div>
+            </div>
+            
+            <button class="refresh-btn" onclick="refreshDashboard()">Refresh Now</button>
         </div>
-        
-        <div class="articles-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h2>Latest Articles</h2>
+
+        <div class="main">
+            <div class="header">
+                <h2>News Aggregator Dashboard</h2>
+                <p style="color: #aaa; margin-top: 5px;">Real-time article monitoring with sentiment analysis, alerts, and trending news</p>
             </div>
-            
-            <div class="tabs">
-                <button class="tab active" onclick="switchTab('trending')">Trending</button>
-                <button class="tab" onclick="switchTab('reliance')">RELIANCE</button>
-                <button class="tab" onclick="switchTab('tcs')">TCS</button>
-                <button class="tab" onclick="switchTab('infy')">INFY</button>
-                <button class="tab" onclick="switchTab('sources')">Sources</button>
+
+            <div class="metrics-grid">
+                <div class="metric-card" onclick="switchTab('overview')">
+                    <div class="metric-label">Total Articles</div>
+                    <div class="metric-value" id="metric-articles">0</div>
+                </div>
+                <div class="metric-card" onclick="switchTab('sources')">
+                    <div class="metric-label">News Sources</div>
+                    <div class="metric-value" id="metric-sources">0</div>
+                </div>
+                <div class="metric-card" onclick="switchTab('stocks')">
+                    <div class="metric-label">Stocks Tracked</div>
+                    <div class="metric-value" id="metric-stocks">0</div>
+                </div>
+                <div class="metric-card" onclick="switchTab('sectors')">
+                    <div class="metric-label">Sectors</div>
+                    <div class="metric-value" id="metric-sectors">0</div>
+                </div>
+                <div class="metric-card" onclick="switchTab('alerts')">
+                    <div class="metric-label">Critical Alerts</div>
+                    <div class="metric-value" id="metric-alerts">0</div>
+                </div>
             </div>
-            
-            <div id="content">
-                <div class="loading">Loading data...</div>
+
+            <div>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+                    <button class="tab-btn" onclick="switchTab('trending')">Trending News</button>
+                    <button class="tab-btn" onclick="switchTab('alerts')">Critical Alerts</button>
+                    <button class="tab-btn" onclick="switchTab('sources')">News Sources</button>
+                    <button class="tab-btn" onclick="switchTab('stocks')">Stocks</button>
+                    <button class="tab-btn" onclick="switchTab('sectors')">Sectors</button>
+                    <button class="tab-btn" onclick="switchTab('sentiment')">Sentiment Analysis</button>
+                </div>
+
+                <div id="overview" class="tab-content active">
+                    <div class="grid-2">
+                        <div>
+                            <h3 style="margin-bottom: 15px;">Collection Status</h3>
+                            <div id="collection-status" class="loading">Loading...</div>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 15px;">Processing Status</h3>
+                            <div id="processing-status" class="loading">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="trending" class="tab-content"><div class="loading">Loading...</div></div>
+                <div id="alerts" class="tab-content"><div class="loading">Loading...</div></div>
+                <div id="sources" class="tab-content"><div class="loading">Loading...</div></div>
+                <div id="stocks" class="tab-content"><div class="loading">Loading...</div></div>
+                <div id="sectors" class="tab-content"><div class="loading">Loading...</div></div>
+                <div id="sentiment" class="tab-content"><div class="loading">Loading...</div></div>
             </div>
         </div>
     </div>
-    
+
     <script>
-        const API_URL = 'http://localhost:8000';
-        
-        async function checkHealth() {
-            try {
-                const response = await fetch(`${API_URL}/health`);
-                if (response.ok) {
-                    document.getElementById('health-dot').className = 'status-dot';
-                    document.getElementById('health-text').textContent = 'Service Online';
-                } else {
-                    throw new Error('Service error');
-                }
-            } catch (error) {
-                document.getElementById('health-dot').className = 'status-dot error';
-                document.getElementById('health-text').textContent = 'Service Offline';
-            }
-        }
-        
-        async function loadTrendingNews() {
-            try {
-                const response = await fetch(`${API_URL}/news/trending?limit=10`);
-                const data = await response.json();
-                
-                document.getElementById('trending-count').textContent = data.count;
-                
-                let html = '';
-                if (data.articles && data.articles.length > 0) {
-                    data.articles.forEach(article => {
-                        html += `
-                            <div class="article">
-                                <div class="article-title">${article.title}</div>
-                                <div class="article-meta">
-                                    <span>${new Date(article.published_at).toLocaleDateString()}</span>
-                                    <span class="badge ${article.sentiment}">${article.sentiment}</span>
-                                    <span class="badge ${article.impact_level}">${article.impact_level}</span>
-                                    <span>Score: ${(article.relevance_score * 100).toFixed(0)}%</span>
-                                </div>
-                                <div style="font-size: 12px; color: #666;">${article.symbols.join(', ')}</div>
-                            </div>
-                        `;
-                    });
-                } else {
-                    html = '<div class="loading">No trending articles yet</div>';
-                }
-                
-                document.getElementById('content').innerHTML = html;
-            } catch (error) {
-                document.getElementById('content').innerHTML = `<div class="error-message">Error loading data: ${error.message}</div>`;
-            }
-        }
-        
-        async function loadNewsBySymbol(symbol) {
-            try {
-                const response = await fetch(`${API_URL}/news/${symbol}?limit=10`);
-                const data = await response.json();
-                
-                let html = '';
-                if (data.articles && data.articles.length > 0) {
-                    data.articles.forEach(article => {
-                        html += `
-                            <div class="article">
-                                <div class="article-title">${article.title}</div>
-                                <div class="article-meta">
-                                    <span>${new Date(article.published_at).toLocaleDateString()}</span>
-                                    <span class="badge ${article.sentiment}">${article.sentiment}</span>
-                                    <span class="badge ${article.impact_level}">${article.impact_level}</span>
-                                    <span>Score: ${(article.relevance_score * 100).toFixed(0)}%</span>
-                                </div>
-                            </div>
-                        `;
-                    });
-                } else {
-                    html = `<div class="loading">No articles found for ${symbol}</div>`;
-                }
-                
-                document.getElementById('content').innerHTML = html;
-            } catch (error) {
-                document.getElementById('content').innerHTML = `<div class="error-message">Error loading data: ${error.message}</div>`;
-            }
-        }
-        
-        async function loadSources() {
-            try {
-                const response = await fetch(`${API_URL}/sources`);
-                const data = await response.json();
-                
-                document.getElementById('active-sources').textContent = data.count;
-                
-                let html = '<div class="sources-grid">';
-                data.sources.forEach(source => {
-                    const status = source.is_active ? '✓ Active' : '✗ Inactive';
-                    const statusColor = source.is_active ? '#10b981' : '#ef4444';
-                    html += `
-                        <div class="source-card">
-                            <div class="source-name">${source.name}</div>
-                            <div class="source-status" style="color: ${statusColor}">
-                                ${status}
-                            </div>
-                            <div style="font-size: 11px; color: #999; margin-top: 8px;">
-                                Errors: ${source.error_count}
-                            </div>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-                
-                document.getElementById('content').innerHTML = html;
-            } catch (error) {
-                document.getElementById('content').innerHTML = `<div class="error-message">Error loading sources: ${error.message}</div>`;
-            }
-        }
-        
-        function switchTab(tab) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
+        async function refreshDashboard() {
+            const ts = Date.now();
             
-            if (tab === 'trending') {
-                loadTrendingNews();
-            } else if (tab === 'sources') {
-                loadSources();
-            } else {
-                loadNewsBySymbol(tab.toUpperCase());
+            // Get article count
+            try {
+                const res = await fetch(`http://localhost:8000/articles/count?t=${ts}`);
+                const data = await res.json();
+                document.getElementById('total-articles').textContent = data.total;
+                document.getElementById('processed-articles').textContent = data.processed;
+                document.getElementById('unprocessed-articles').textContent = data.unprocessed;
+                document.getElementById('metric-articles').textContent = data.total;
+            } catch (e) { console.error(e); }
+
+            // Get system status
+            try {
+                const res = await fetch(`http://localhost:8000/status?t=${ts}`);
+                const data = await res.json();
+                document.getElementById('api-status').textContent = data.overall;
+                document.getElementById('api-status').className = 'sidebar-value ' + (data.overall === 'healthy' ? 'status-healthy' : 'status-error');
+            } catch (e) { console.error(e); }
+
+            // Get sources
+            try {
+                const res = await fetch(`http://localhost:8000/sources?t=${ts}`);
+                const data = await res.json();
+                document.getElementById('metric-sources').textContent = data.count;
+                document.getElementById('active-sources').textContent = data.sources.filter(s => s.is_active).length;
+                loadSourcesTab(data);
+            } catch (e) { console.error(e); }
+
+            // Get stocks
+            try {
+                const res = await fetch(`http://localhost:8000/stocks/tracked?t=${ts}`);
+                const data = await res.json();
+                document.getElementById('metric-stocks').textContent = data.total_stocks;
+                document.getElementById('stocks-with-news').textContent = data.stocks_with_news;
+                loadStocksTab(data);
+            } catch (e) { console.error(e); }
+
+            // Get sectors
+            try {
+                const res = await fetch(`http://localhost:8000/sectors?t=${ts}`);
+                const data = await res.json();
+                document.getElementById('metric-sectors').textContent = data.count;
+            } catch (e) { console.error(e); }
+
+            // Get trending news
+            try {
+                const res = await fetch(`http://localhost:8000/news/trending?limit=10&t=${ts}`);
+                const data = await res.json();
+                loadTrendingTab(data);
+            } catch (e) { console.error(e); }
+
+            // Get critical alerts
+            try {
+                const res = await fetch(`http://localhost:8000/news/alerts/critical?limit=10&t=${ts}`);
+                const data = await res.json();
+                document.getElementById('metric-alerts').textContent = data.count;
+                loadAlertsTab(data);
+            } catch (e) { console.error(e); }
+
+            // Get sectors news
+            try {
+                const res = await fetch(`http://localhost:8000/sectors/news?t=${ts}`);
+                const data = await res.json();
+                loadSectorsTab(data);
+            } catch (e) { console.error(e); }
+
+            // Load sentiment analysis
+            try {
+                const res = await fetch(`http://localhost:8000/news/trending?limit=20&t=${ts}`);
+                const data = await res.json();
+                loadSentimentTab(data);
+            } catch (e) { console.error(e); }
+
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        }
+
+        function loadTrendingTab(data) {
+            if (!data.articles || data.articles.length === 0) {
+                document.getElementById('trending').innerHTML = '<p class="loading">No trending news</p>';
+                return;
             }
+            let html = '';
+            data.articles.forEach(article => {
+                const sentiment = article.sentiment || 'neutral';
+                const sentimentClass = `sentiment-${sentiment}`;
+                html += `<div class="news-item">
+                    <div class="news-title"><a href="${article.url}" target="_blank" style="color:#4caf50">${article.title}</a></div>
+                    <div class="news-meta">
+                        <span class="badge">Score: ${(article.relevance_score || 0).toFixed(2)}</span>
+                        <span class="badge badge-blue">${sentiment}</span>
+                        <span class="badge badge-orange">${article.impact_level || 'medium'}</span>
+                        <span style="color: #aaa;">${new Date(article.published_at).toLocaleString()}</span>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('trending').innerHTML = html;
         }
-        
-        async function refreshData() {
-            await checkHealth();
-            await loadTrendingNews();
+
+        function loadAlertsTab(data) {
+            if (!data.articles || data.articles.length === 0) {
+                document.getElementById('alerts').innerHTML = '<p class="loading">No critical alerts</p>';
+                return;
+            }
+            let html = '';
+            data.articles.forEach(article => {
+                html += `<div class="alert-item">
+                    <div class="news-title"><a href="${article.url}" target="_blank" style="color:#f44336">${article.title}</a></div>
+                    <div class="news-meta">
+                        <span class="badge badge-red">${article.sentiment || 'neutral'}</span>
+                        <span class="badge">Stocks: ${(article.symbols || []).join(', ') || 'N/A'}</span>
+                        <span style="color: #aaa;">${new Date(article.published_at).toLocaleString()}</span>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('alerts').innerHTML = html;
         }
-        
-        // Initial load
-        checkHealth();
-        loadTrendingNews();
-        
-        // Refresh every 30 seconds
-        setInterval(refreshData, 30000);
+
+        function loadSourcesTab(data) {
+            let html = '<table><thead><tr><th>Source</th><th>Type</th><th>Status</th><th>Last Success</th></tr></thead><tbody>';
+            data.sources.forEach(source => {
+                const status = source.is_active ? '<span class="badge">Active</span>' : '<span class="badge badge-red">Inactive</span>';
+                const lastSuccess = source.last_success ? new Date(source.last_success).toLocaleString() : 'Never';
+                html += `<tr><td><strong>${source.name}</strong></td><td>${source.type}</td><td>${status}</td><td>${lastSuccess}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('sources').innerHTML = html;
+        }
+
+        function loadStocksTab(data) {
+            const stocks = Object.entries(data.stocks).filter(([_, s]) => s.count > 0).slice(0, 20);
+            if (stocks.length === 0) {
+                document.getElementById('stocks').innerHTML = '<p class="loading">No stocks with news</p>';
+                return;
+            }
+            let html = '<table><thead><tr><th>Stock</th><th>Articles</th><th>Latest News</th><th>Sentiment</th></tr></thead><tbody>';
+            stocks.forEach(([symbol, stock]) => {
+                if (stock.articles.length > 0) {
+                    const latest = stock.articles[0];
+                    const sentiment = latest.sentiment || 'neutral';
+                    html += `<tr><td><strong>${symbol}</strong></td><td><span class="badge">${stock.count}</span></td><td><a href="${latest.url}" target="_blank" style="color:#4caf50">${latest.title.substring(0,50)}...</a></td><td><span class="sentiment-${sentiment}">${sentiment}</span></td></tr>`;
+                }
+            });
+            html += '</tbody></table>';
+            document.getElementById('stocks').innerHTML = html;
+        }
+
+        function loadSectorsTab(data) {
+            const sectors = Object.entries(data.sectors).filter(([_, s]) => s.count > 0);
+            if (sectors.length === 0) {
+                document.getElementById('sectors').innerHTML = '<p class="loading">No sectors with news</p>';
+                return;
+            }
+            let html = '<table><thead><tr><th>Sector</th><th>Articles</th><th>Latest News</th></tr></thead><tbody>';
+            sectors.forEach(([sector, sec]) => {
+                if (sec.articles.length > 0) {
+                    const latest = sec.articles[0];
+                    html += `<tr><td><strong>${sector}</strong></td><td><span class="badge">${sec.count}</span></td><td><a href="${latest.url}" target="_blank" style="color:#4caf50">${latest.title.substring(0,50)}...</a></td></tr>`;
+                }
+            });
+            html += '</tbody></table>';
+            document.getElementById('sectors').innerHTML = html;
+        }
+
+        function loadSentimentTab(data) {
+            if (!data.articles || data.articles.length === 0) {
+                document.getElementById('sentiment').innerHTML = '<p class="loading">No sentiment data</p>';
+                return;
+            }
+            const positive = data.articles.filter(a => a.sentiment === 'positive').length;
+            const negative = data.articles.filter(a => a.sentiment === 'negative').length;
+            const neutral = data.articles.filter(a => a.sentiment === 'neutral').length;
+            
+            let html = `<div style="margin-bottom: 20px;">
+                <h3>Sentiment Distribution (Last 20 Articles)</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px;">
+                    <div style="background: #333; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; color: #4caf50; font-weight: bold;">${positive}</div>
+                        <div style="color: #aaa; margin-top: 5px;">Positive</div>
+                    </div>
+                    <div style="background: #333; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; color: #ff9800; font-weight: bold;">${neutral}</div>
+                        <div style="color: #aaa; margin-top: 5px;">Neutral</div>
+                    </div>
+                    <div style="background: #333; padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; color: #f44336; font-weight: bold;">${negative}</div>
+                        <div style="color: #aaa; margin-top: 5px;">Negative</div>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += '<h3 style="margin-top: 20px;">Articles by Sentiment</h3>';
+            html += '<table><thead><tr><th>Title</th><th>Sentiment</th><th>Impact</th></tr></thead><tbody>';
+            data.articles.forEach(article => {
+                const sentiment = article.sentiment || 'neutral';
+                html += `<tr><td><a href="${article.url}" target="_blank" style="color:#4caf50">${article.title.substring(0,60)}...</a></td><td><span class="sentiment-${sentiment}">${sentiment}</span></td><td>${article.impact_level || 'medium'}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('sentiment').innerHTML = html;
+        }
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        refreshDashboard();
+        setInterval(refreshDashboard, 5000);
     </script>
 </body>
 </html>

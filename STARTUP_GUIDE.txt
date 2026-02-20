@@ -1,0 +1,155 @@
+================================================================================
+STARTUP GUIDE - NEWS AGGREGATOR SYSTEM
+================================================================================
+
+PREREQUISITES:
+================================================================================
+
+Services that must be running:
+1. PostgreSQL on port 5433
+2. Redis on port 6379
+
+================================================================================
+STEP 1: START REDIS
+================================================================================
+
+Option A: Using the batch script
+  Double-click: start_redis.bat
+
+Option B: Manual start
+  1. Open Command Prompt
+  2. Navigate to: E:\Redis-x64-3.0.504
+  3. Run: redis-server.exe --port 6379
+
+Verify Redis is running:
+  redis-cli ping
+  Expected output: PONG
+
+================================================================================
+STEP 2: VERIFY CONFIGURATION
+================================================================================
+
+Run configuration check:
+  python check_config.py
+
+Expected output:
+  [OK] PostgreSQL is running on 127.0.0.1:5432
+  [OK] Redis is running on 127.0.0.1:6379
+  [OK] All required services are running!
+
+================================================================================
+STEP 3: START THE SYSTEM
+================================================================================
+
+Option A: Unified startup (Recommended)
+  python start_system.py
+
+  This will start:
+  - FastAPI server (port 8000)
+  - Celery worker
+  - Celery Beat scheduler
+
+Option B: Manual startup (3 Terminals)
+
+  Terminal 1 - API Server:
+    python main.py
+
+  Terminal 2 - Celery Worker:
+    python -m celery -A tasks worker --loglevel=info
+
+  Terminal 3 - Celery Beat Scheduler:
+    python -m celery -A tasks beat --loglevel=info
+
+================================================================================
+STEP 4: VERIFY SYSTEM IS WORKING
+================================================================================
+
+Check API health:
+  curl http://localhost:8000/health
+
+View API documentation:
+  http://localhost:8000/docs
+
+Get tracked stocks:
+  curl http://localhost:8000/stocks/tracked
+
+Get news for a stock:
+  curl http://localhost:8000/news/RELIANCE?limit=5
+
+Get trending news:
+  curl http://localhost:8000/news/trending?limit=10
+
+================================================================================
+EXPECTED LOGS:
+================================================================================
+
+Celery Worker should show:
+  [INFO/MainProcess] Connected to redis://127.0.0.1:6379/1
+  [INFO/MainProcess] mingle: searching for neighbors
+  [INFO/MainProcess] mingle: all alone
+  [INFO/MainProcess] celery@<hostname> ready.
+  [INFO/MainProcess] Task tasks.collect_rss_feeds[<task-id>] received
+  [INFO/MainProcess] Task tasks.collect_rss_feeds[<task-id>] succeeded
+
+API Server should show:
+  INFO:     Uvicorn running on http://0.0.0.0:8000
+  INFO:     Application startup complete
+
+================================================================================
+TROUBLESHOOTING:
+================================================================================
+
+If Redis connection fails:
+  1. Check Redis is running: redis-cli ping
+  2. Check port 6379 is listening: netstat -an | findstr 6379
+  3. Start Redis: start_redis.bat
+
+If database connection fails:
+  1. Check PostgreSQL is running on port 5433
+  2. Verify credentials in .env
+  3. Run: python check_config.py
+
+If API won't start:
+  1. Check port 8000 is not in use
+  2. Check database is initialized
+  3. Run: python init_system.py
+
+If Celery worker shows errors:
+  1. Check Redis is running
+  2. Check database connection
+  3. Run: python test_system.py
+
+================================================================================
+QUICK REFERENCE:
+================================================================================
+
+Configuration file: .env
+  - DATABASE_URL: postgresql://postgres:admin@127.0.0.1:5433/news_aggregator
+  - REDIS_URL: redis://127.0.0.1:6379/0
+  - CELERY_BROKER_URL: redis://127.0.0.1:6379/1
+  - CELERY_RESULT_BACKEND: redis://127.0.0.1:6379/2
+
+API endpoints:
+  - Health: http://localhost:8000/health
+  - Docs: http://localhost:8000/docs
+  - News: http://localhost:8000/news/{symbol}
+  - Trending: http://localhost:8000/news/trending
+  - Alerts: http://localhost:8000/news/alerts
+
+Celery tasks:
+  - collect_rss_feeds: Every 5 minutes
+  - process_articles: Every 1 minute
+  - cleanup_old_articles: Every 12 hours
+
+================================================================================
+SYSTEM READY!
+================================================================================
+
+Follow these steps to get your News Aggregator running:
+
+1. Start Redis: start_redis.bat
+2. Verify config: python check_config.py
+3. Start system: python start_system.py
+4. Test API: curl http://localhost:8000/health
+
+Happy news aggregating! 📰
